@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferramentas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--ink:#17202e;--mute:#5d6778;--line:#d5dae2;--soft:#f4f6f8;--acc:#0b6e69;--accink:#fff;--op:#e3f0ef;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#19212b;--ink:#e6ebf2;--mute:#94a0b2;--line:#2c3745;--soft:#131a23;--acc:#4cc2ba;--accink:#06201e;--op:#1d3436;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1060px;margin:0 auto;padding:20px 16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-bottom:16px}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{font:inherit;font-weight:600;border:0;border-radius:7px;background:transparent;color:var(--mute);padding:7px 18px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accink)}
+h1{font-size:17px;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#menubox{position:relative;margin-bottom:12px}
+#menubtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:320px;height:46px;padding:0 14px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.ico{display:inline-block;width:1.7em}
+#menubtn small{font-weight:400;font-size:13px;color:var(--mute)}
+#menu{position:absolute;z-index:5;top:52px;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0004}
+#menu[hidden],#menubox[hidden]{display:none}
+#menu h4{margin:0 0 6px;padding:0 10px;font-size:12px;color:var(--mute)}
+#menu button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:transparent;border:0;border-radius:7px;padding:9px 10px;cursor:pointer}
+#menu button:hover{background:var(--soft)}
+#menu button[aria-current=true]{background:var(--op);font-weight:600}
+main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+h2{margin:0 0 16px;font-size:21px}h3{font-size:14px;margin:22px 0 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.row>label{flex:1 1 150px;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;height:40px}
+.btn{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:0 14px;height:40px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.out{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:8px 0 2px}
+.sub,.note{color:var(--mute);font-size:13px}
+.note{margin-top:14px}.note a{color:var(--acc)}
+.err{color:var(--err)}
+.scroll{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--soft);font-weight:600}
+tr:last-child td{border-bottom:0}
+/* calculadora */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:18px}
+.screen{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;text-align:right}
+.screen input{border:0;background:transparent;text-align:right;font-size:26px;padding:0;font-variant-numeric:tabular-nums}
+.screen .out{min-height:36px;margin:0;font-size:22px;color:var(--mute)}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.keys button{height:44px;padding:0;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer}
+.keys button:active{transform:translateY(1px)}
+.keys .fn{background:transparent;color:var(--mute)}
+.keys .op{background:var(--op)}
+.keys .num{font-size:18px;font-weight:600;background:var(--panel)}
+.keys .eq{background:var(--acc);color:var(--accink);border-color:var(--acc);font-size:20px}
+.hist{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;font-size:13px}
+.hist li{border-bottom:1px solid var(--line);padding:7px 2px;cursor:pointer;text-align:right;overflow-wrap:anywhere}
+.hist span{display:block;color:var(--mute)}
+/* cores */
+.preview{border-radius:12px;height:150px;display:flex;align-items:center;justify-content:center;gap:28px;font-size:22px;font-weight:700;border:1px solid var(--line);margin-bottom:14px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.sw{border:1px solid var(--line);border-radius:9px;height:66px;cursor:pointer;font:600 12px ui-monospace,monospace;display:flex;flex-direction:column;justify-content:end;padding:6px;text-align:left}
+input[type=color]{padding:3px;width:56px;cursor:pointer}
+@media(max-width:760px){
+.app{padding:10px}
+header{margin-bottom:10px}
+#menubtn{max-width:none}
+#menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:10px}
+main{padding:14px}
+.calc{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1><span aria-hidden="true">🧰</span> Ferramentas</h1><div class="tabs" id="tabs" role="tablist"><button role="tab" data-t="calc"><span aria-hidden="true">🧮</span> Calculadora</button><button role="tab" data-t="conv"><span aria-hidden="true">🔁</span> Conversores</button></div></header>
+<div id="menubox"><button id="menubtn" aria-expanded="false" aria-controls="menu"></button><div id="menu" hidden></div></div>
+<main id="main"></main>
+</div>
+<script>
+"use strict";
+/* ---------- utilidades ---------- */
+const $=(s,el=document)=>el.querySelector(s);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* aceita 1.234,56 (pt-BR) e 1234.56 */
+function num(s){
+  s=String(s).trim().replace(/\s/g,'');
+  if(!s)return NaN;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?Number(s):NaN;
+}
+function fmt(n,sig=12){
+  if(!isFinite(n))return '—';
+  if(n===0)return '0';
+  const a=Math.abs(n);
+  if(a>=1e15||a<1e-9)return n.toExponential(8).replace(/\.?0+e/,'e').replace('.',',');
+  return Number(n.toPrecision(sig)).toLocaleString('pt-BR',{maximumFractionDigits:20});
+}
+const money=(n,c='BRL')=>isFinite(n)?n.toLocaleString('pt-BR',{style:'currency',currency:c}):'—';
+const field=(label,id,val='',extra='inputmode="decimal"')=>`<label>${label}<input id="${id}" value="${val}" ${extra} autocomplete="off"></label>`;
+const select=(label,id,opts,sel)=>`<label>${label}<select id="${id}">${opts.map(([v,t])=>`<option value="${v}"${v==sel?' selected':''}>${t}</option>`).join('')}</select></label>`;
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const live=(el,fn)=>{el.addEventListener('input',fn);el.addEventListener('change',fn);fn()};
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}
+}
+
+/* ---------- motor da calculadora (sem eval) ---------- */
+function evaluate(src,{deg=true,ans=0}={}){
+  const s=src.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  const re=/\s*(?:((?:\d+\.?\d*|\.\d+)(?:E[-+]?\d+)?)|(asinh|acosh|atanh|asin|acos|atan|sinh|cosh|tanh|sin|cos|tan|log2|log|ln|exp|abs|mod|Ans|nCr|nPr|π|pi|e|√|∛)|([-+*/^()!%]))/y;
+  const t=[];let m,last=0;
+  while((m=re.exec(s))){last=re.lastIndex;t.push(m[1]!==undefined?{n:Number(m[1])}:{k:m[2]||m[3]})}
+  if(s.slice(last).trim())throw Error('Caractere não reconhecido');
+  if(!t.length)throw Error('Expressão vazia');
+  let i=0;
+  const peek=()=>t[i]&&t[i].k, eat=k=>peek()===k&&++i;
+  const rad=x=>deg?x*Math.PI/180:x, inv=x=>deg?x*180/Math.PI:x;
+  const clean=x=>Math.abs(x)<1e-15?0:x;
+  const fact=n=>{if(n<0||!Number.isInteger(n))throw Error('Fatorial exige inteiro ≥ 0');if(n>170)throw Error('Número grande demais');let r=1;for(let k=2;k<=n;k++)r*=k;return r};
+  const F={sin:x=>clean(Math.sin(rad(x))),cos:x=>clean(Math.cos(rad(x))),
+    tan:x=>{if(Math.abs(Math.cos(rad(x)))<1e-15)throw Error('Tangente indefinida');return clean(Math.tan(rad(x)))},
+    asin:x=>inv(Math.asin(x)),acos:x=>inv(Math.acos(x)),atan:x=>inv(Math.atan(x)),
+    sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,asinh:Math.asinh,acosh:Math.acosh,atanh:Math.atanh,
+    log:Math.log10,log2:Math.log2,ln:Math.log,exp:Math.exp,abs:Math.abs,'√':Math.sqrt,'∛':Math.cbrt};
+  function expr(){
+    let v=term().v;
+    while(peek()==='+'||peek()==='-'){
+      const op=t[i++].k, r=term(), x=r.pct?v*r.v:r.v; /* 200+10% = 220 */
+      v=op==='+'?v+x:v-x;
+      if(Math.abs(v)<Math.abs(x)*1e-15)v=0;
+    }
+    return v;
+  }
+  function term(){
+    let a=unary();
+    for(;;){
+      const k=peek();
+      if(k==='*'||k==='/'||k==='mod'){i++;const b=unary().v;
+        if(b===0&&k!=='*')throw Error('Divisão por zero');
+        a={v:k==='*'?a.v*b:k==='/'?a.v/b:a.v%b}}
+      else if(k==='nCr'||k==='nPr'){i++;const r=unary().v,n=a.v;
+        if(r>n)throw Error('r não pode ser maior que n');
+        const p=fact(n)/fact(n-r);a={v:Math.round(k==='nPr'?p:p/fact(r))}}
+      else if(t[i]&&(k==='('||k in F||['π','pi','e','Ans'].includes(k))) a={v:a.v*power().v}; /* 2π, 3(4) */
+      else return a;
+    }
+  }
+  function unary(){
+    if(eat('-')){const u=unary();return{v:-u.v,pct:u.pct}}
+    if(eat('+'))return unary();
+    return power();
+  }
+  function power(){
+    const b=postfix();
+    if(eat('^'))return{v:Math.pow(b.v,unary().v)};
+    return b;
+  }
+  function postfix(){
+    let v=primary(),pct=false;
+    for(;;){
+      if(eat('!')){v=fact(v);pct=false}
+      else if(eat('%')){v/=100;pct=true}
+      else return{v,pct};
+    }
+  }
+  function group(){const v=expr();if(!eat(')')&&i<t.length)throw Error('Falta um parêntese');return v}
+  function primary(){
+    const x=t[i++];
+    if(!x)throw Error('Expressão incompleta');
+    if(x.n!==undefined)return x.n;
+    if(x.k==='(')return group();
+    if(x.k==='π'||x.k==='pi')return Math.PI;
+    if(x.k==='e')return Math.E;
+    if(x.k==='Ans')return ans;
+    if(x.k in F){
+      const arg=eat('(')?group():unary().v;
+      return F[x.k](arg);
+    }
+    throw Error('Expressão inválida');
+  }
+  const v=expr();
+  if(i<t.length)throw Error('Expressão inválida');
+  if(!isFinite(v))throw Error('Resultado indefinido ou grande demais');
+  return v;
+}
+
+/* ---------- unidades (fator em relação à unidade base) ---------- */
+const UNITS={
+ comprimento:{t:'Comprimento',d:['m','ft'],u:{km:['Quilômetro',1e3],m:['Metro',1],cm:['Centímetro',.01],mm:['Milímetro',.001],um:['Micrômetro',1e-6],nm:['Nanômetro',1e-9],mi:['Milha',1609.344],nmi:['Milha náutica',1852],yd:['Jarda',.9144],ft:['Pé',.3048],in:['Polegada',.0254]}},
+ massa:{t:'Massa',d:['kg','lb'],u:{t:['Tonelada',1000],arroba:['Arroba (15 kg)',15],kg:['Quilograma',1],g:['Grama',.001],mg:['Miligrama',1e-6],ug:['Micrograma',1e-9],lb:['Libra',.45359237],oz:['Onça',.028349523125],ct:['Quilate',.0002]}},
+ area:{t:'Área',d:['m2','ha'],u:{km2:['Quilômetro²',1e6],ha:['Hectare',1e4],m2:['Metro²',1],cm2:['Centímetro²',1e-4],mm2:['Milímetro²',1e-6],ac:['Acre',4046.8564224],alqp:['Alqueire paulista',24200],alqm:['Alqueire mineiro',48400],mi2:['Milha²',2589988.110336],ft2:['Pé²',.09290304],in2:['Polegada²',.00064516]}},
+ tempo:{t:'Tempo',d:['h','min'],u:{sec:['Século',3155695200],dec:['Década',315569520],ano:['Ano (365,2425 d)',31556952],mes:['Mês (média)',2629746],sem:['Semana',604800],d:['Dia',86400],h:['Hora',3600],min:['Minuto',60],s:['Segundo',1],ms:['Milissegundo',.001],us:['Microssegundo',1e-6],ns:['Nanossegundo',1e-9]}},
+ dados:{t:'Dados',d:['GB','MB'],n:'kB, MB e GB usam potências de 1000. KiB, MiB e GiB usam potências de 1024.',u:{bit:['Bit',.125],kbit:['Quilobit (kb)',125],Mbit:['Megabit (Mb)',125e3],Gbit:['Gigabit (Gb)',125e6],B:['Byte',1],kB:['Quilobyte (kB)',1e3],MB:['Megabyte (MB)',1e6],GB:['Gigabyte (GB)',1e9],TB:['Terabyte (TB)',1e12],PB:['Petabyte (PB)',1e15],KiB:['Kibibyte (KiB)',1024],MiB:['Mebibyte (MiB)',1024**2],GiB:['Gibibyte (GiB)',1024**3],TiB:['Tebibyte (TiB)',1024**4]}},
+ volume:{t:'Volume',d:['L','mL'],u:{m3:['Metro³',1000],L:['Litro',1],mL:['Mililitro / cm³',.001],galus:['Galão (EUA)',3.785411784],galuk:['Galão (imperial)',4.54609],qt:['Quarto (EUA)',.946352946],pt:['Pinta (EUA)',.473176473],cup:['Xícara (EUA)',.2365882365],xic:['Xícara (240 mL)',.24],floz:['Onça fluida (EUA)',.0295735295625],tbsp:['Colher de sopa (15 mL)',.015],tsp:['Colher de chá (5 mL)',.005],ft3:['Pé³',28.316846592],in3:['Polegada³',.016387064]}},
+ velocidade:{t:'Velocidade',d:['kmh','ms'],u:{kmh:['Quilômetro por hora',1/3.6],ms:['Metro por segundo',1],mph:['Milha por hora',.44704],kn:['Nó',1852/3600],fts:['Pé por segundo',.3048],mach:['Mach (ar a 20 °C)',343],c:['Velocidade da luz',299792458]}},
+ temperatura:{t:'Temperatura',d:['C','F'],u:{C:['Celsius'],F:['Fahrenheit'],K:['Kelvin'],R:['Rankine']}}
+};
+const TEMP={C:[x=>x+273.15,k=>k-273.15],F:[x=>(x+459.67)*5/9,k=>k*9/5-459.67],K:[x=>x,k=>k],R:[x=>x*5/9,k=>k*9/5]};
+function convert(cat,v,from,to){
+  if(cat==='temperatura')return TEMP[to][1](TEMP[from][0](v));
+  const u=UNITS[cat].u;return v*u[from][1]/u[to][1];
+}
+
+/* ---------- bases numéricas (inteiros, qualquer tamanho) ---------- */
+const DIG='0123456789abcdefghijklmnopqrstuvwxyz';
+function parseBase(str,base){
+  let s=str.trim().toLowerCase().replace(/[\s_]/g,''),neg=false;
+  if(s[0]==='-'){neg=true;s=s.slice(1)}
+  const pre={2:'0b',8:'0o',16:'0x'}[base];
+  if(pre&&s.startsWith(pre))s=s.slice(2);
+  if(!s)throw Error('Digite um número');
+  if(s.length>2000)throw Error('Número longo demais');
+  let n=0n;
+  for(const ch of s){const d=DIG.indexOf(ch);if(d<0||d>=base)throw Error(`"${ch}" não existe na base ${base}`);n=n*BigInt(base)+BigInt(d)}
+  return neg?-n:n;
+}
+
+/* ---------- datas (em UTC, sem efeito de horário de verão) ---------- */
+const DAY=864e5;
+const pDate=s=>{const[y,m,d]=s.split('-').map(Number);const x=new Date(0);x.setUTCFullYear(y,m-1,d);return x};
+function addMonths(d,n){
+  const r=new Date(d);r.setUTCDate(1);r.setUTCMonth(r.getUTCMonth()+n);
+  const max=new Date(Date.UTC(r.getUTCFullYear(),r.getUTCMonth()+1,0)).getUTCDate();
+  r.setUTCDate(Math.min(d.getUTCDate(),max));return r;
+}
+function dateDiff(a,b){
+  if(a>b)[a,b]=[b,a];
+  let months=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();
+  if(addMonths(a,months)>b)months--;
+  const days=Math.round((b-a)/DAY);
+  let work=Math.floor(days/7)*5;
+  for(let k=1;k<=days%7;k++){const w=(a.getUTCDay()+k)%7;if(w&&w!==6)work++}
+  return{days,work,y:Math.floor(months/12),m:months%12,d:Math.round((b-addMonths(a,months))/DAY)};
+}
+
+/* ---------- finanças ---------- */
+function compound(p,pmt,i,n){
+  let bal=p,inv=p;const rows=[];
+  for(let k=1;k<=n;k++){bal=bal*(1+i)+pmt;inv+=pmt;rows.push([k,inv,bal-inv,bal])}
+  return{bal,inv,rows};
+}
+function loan(p,i,n,sys){
+  let bal=p,total=0;const rows=[];
+  const price=i?p*i/(1-Math.pow(1+i,-n)):p/n;
+  for(let k=1;k<=n;k++){
+    const juros=bal*i, amort=sys==='sac'?p/n:price-juros, pay=amort+juros;
+    bal-=amort;total+=pay;rows.push([k,pay,juros,amort,Math.abs(bal)<.005?0:bal]);
+  }
+  return{rows,total};
+}
+
+/* ---------- cores ---------- */
+function hexToRgb(h){
+  let s=h.trim().replace(/^#/,'');
+  if(/^[0-9a-f]{3}$/i.test(s))s=[...s].map(c=>c+c).join('');
+  return /^[0-9a-f]{6}$/i.test(s)?[0,2,4].map(k=>parseInt(s.slice(k,k+2),16)):null;
+}
+const rgbToHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+function rgbToHsl([r,g,b]){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,d=max-min;
+  let h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=max===r?((g-b)/d)%6:max===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}
+  return[h,s*100,l*100];
+}
+function hslToRgb([h,s,l]){
+  h=((h%360)+360)%360;s/=100;l/=100;
+  const a=s*Math.min(l,1-l);
+  const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};
+  return[f(0),f(8),f(4)];
+}
+const lum=c=>{const[r,g,b]=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const contrast=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+const inkOn=c=>contrast(c,[0,0,0])>contrast(c,[255,255,255])?'#000':'#fff';
+/* ---------- abas ---------- */
+const main=$('#main');
+const VIEWS={};
+
+VIEWS.calc=['Calculadora',el=>{
+  const K=[['DEG','fn','mode'],['(','fn'],[')','fn'],['C','op','clear'],['⌫','op','back'],
+   ['2nd','fn','second'],['sin','fn','sin('],['cos','fn','cos('],['tan','fn','tan('],['π','fn'],
+   ['ln','fn','ln('],['log','fn','log('],['√','fn','√('],['xʸ','fn','^'],['e','fn'],
+   ['x²','fn','^2'],['1/x','fn','^(-1)'],['n!','fn','!'],['%','op'],['÷','op'],
+   ['MC','fn','mc'],['7','num'],['8','num'],['9','num'],['×','op'],
+   ['MR','fn','mr'],['4','num'],['5','num'],['6','num'],['−','op'],
+   ['M+','fn','m+'],['1','num'],['2','num'],['3','num'],['+','op'],
+   ['Ans','fn'],['0','num'],[',','num'],['EXP','fn','E'],['=','eq','eq']];
+  const SECOND={sin:['sin⁻¹','asin('],cos:['cos⁻¹','acos('],tan:['tan⁻¹','atan('],ln:['eˣ','e^('],log:['10ˣ','10^('],'√':['∛','∛('],'x²':['x³','^3'],'1/x':['|x|','abs('],'n!':['nCr','nCr'],'π':['nPr','nPr'],e:['mod',' mod ']};
+  el.innerHTML=`<h2>Calculadora científica</h2><div class="calc"><div>
+    <div class="screen"><input id="ex" aria-label="Expressão" autocomplete="off" spellcheck="false" placeholder="0"><div class="out" id="res" aria-live="polite"></div></div>
+    <div class="keys">${K.map(([l,c,a],i)=>`<button class="${c}" data-i="${i}">${l}</button>`).join('')}</div>
+    <p class="note">Também funciona pelo teclado: Enter calcula, Esc limpa. Funções extras podem ser digitadas, como sinh(1) ou log2(8).</p></div>
+    <div><h3 style="margin-top:0">Histórico</h3><ul class="hist" id="hist"></ul><button class="btn" id="hc">🗑️ Limpar histórico</button></div></div>`;
+  const ex=$('#ex',el),res=$('#res',el),keys=$('.keys',el);
+  let deg=store.get('deg')??true,ans=store.get('ans')||0,mem=store.get('mem')||0,hist=store.get('hist')||[],second=false,done=false;
+  const show=v=>Number(v.toPrecision(12)).toString().replace('.',',').replace('e','E');
+  const opts=()=>({deg,ans});
+  function preview(){res.classList.remove('err');try{res.textContent=ex.value.trim()?'= '+show(evaluate(ex.value,opts())):''}catch(e){res.textContent=''}}
+  function drawHist(){const ul=$('#hist',el);ul.replaceChildren(...hist.map(h=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=h[0];li.append(s,'= '+h[1]);li.onclick=()=>{ex.value=h[0];done=false;preview()};return li}));if(!hist.length)ul.textContent='Nenhum cálculo ainda.'}
+  function solve(){
+    if(!ex.value.trim())return null;
+    try{const v=evaluate(ex.value,opts());ans=v;store.set('ans',v);hist=[[ex.value,show(v)],...hist].slice(0,40);store.set('hist',hist);drawHist();ex.value=show(v);res.textContent='';done=true;return v}
+    catch(e){res.textContent=e.message;res.classList.add('err');return null}
+  }
+  function insert(s){
+    if(done&&/^[\d,πe(]|^(a?sin|a?cos|a?tan|ln|log|√|∛|abs|Ans)/.test(s))ex.value='';
+    done=false;
+    const a=ex.selectionStart??ex.value.length,b=ex.selectionEnd??a;
+    ex.setRangeText(s,a,b,'end');preview();
+  }
+  const label=()=>keys.children[0].textContent=deg?'DEG':'RAD';
+  keys.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    let[l,,a]=K[b.dataset.i];
+    if(second&&SECOND[l])a=SECOND[l][1];
+    a=a||l;
+    if(a==='second'){second=!second;b.classList.toggle('op',second);[...keys.children].forEach((x,i)=>{const k=K[i][0];if(SECOND[k])x.textContent=second?SECOND[k][0]:k});return}
+    if(a==='mode'){deg=!deg;store.set('deg',deg);label();preview()}
+    else if(a==='clear'){ex.value='';res.textContent='';done=false}
+    else if(a==='back'){const p=ex.selectionStart,q=ex.selectionEnd;ex.setRangeText('',p===q?Math.max(0,p-1):p,q,'end');done=false;preview()}
+    else if(a==='eq')solve();
+    else if(a==='mc'){mem=0;store.set('mem',0);res.textContent='Memória zerada'}
+    else if(a==='mr')insert(mem<0?`(${show(mem)})`:show(mem));
+    else if(a==='m+'){const v=solve();if(v!==null){mem+=v;store.set('mem',mem);res.textContent='M = '+show(mem)}}
+    else insert(a);
+  };
+  keys.onmousedown=e=>e.preventDefault();
+  ex.oninput=()=>{done=false;preview()};
+  ex.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();solve()}
+    else if(e.key==='Escape'){ex.value='';res.textContent=''}
+    else if(done&&/^[\d,.(]$/.test(e.key)){ex.value='';done=false}
+  };
+  $('#hc',el).onclick=()=>{hist=[];store.set('hist',hist);drawHist()};
+  label();drawHist();ex.focus({preventScroll:true});
+}];
+
+VIEWS.moedas=['Moedas',el=>{
+  const COMMON=['BRL','USD','EUR','GBP','ARS','JPY','CNY','CHF','CAD','AUD','CLP','UYU','PYG','MXN','COP','PEN'];
+  let data=store.get('fx');
+  let names;try{names=new Intl.DisplayNames(['pt-BR'],{type:'currency'})}catch(e){}
+  const nm=c=>names?names.of(c):c;
+  el.innerHTML=`<h2>Moedas</h2><div class="row">${field('Valor','v','100')}${select('De','f',[],'')}<button class="btn" id="sw" style="flex:0" aria-label="Inverter">⇄</button>${select('Para','t',[],'')}</div>
+   <div class="out" id="o"></div><div class="sub" id="s"></div>
+   <div class="row" style="margin-top:16px">${field('Cotação manual (opcional): 1 unidade "De" vale','man','')}<button class="btn" id="up" style="flex:0 0 auto">🔄 Atualizar cotações</button></div>
+   <div class="sub" id="st" role="status"></div><div id="tb" style="margin-top:12px"></div>
+   <p class="note">Cotações de referência, atualizadas uma vez por dia. Não incluem IOF, spread nem tarifas de banco ou casa de câmbio. Fonte principal: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Reserva: Frankfurter (Banco Central Europeu).</p>`;
+  const f=$('#f',el),t=$('#t',el),man=$('#man',el);
+  function fill(){
+    const all=data?Object.keys(data.rates):COMMON;
+    const list=[...COMMON.filter(c=>all.includes(c)),...all.filter(c=>!COMMON.includes(c)).sort()];
+    const a=f.value||store.get('fxf')||'USD',b=t.value||store.get('fxt')||'BRL';
+    for(const[s,v]of[[f,a],[t,b]]){s.innerHTML=list.map(c=>`<option value="${c}">${c} · ${nm(c)}</option>`).join('');s.value=list.includes(v)?v:list[0]}
+  }
+  function calc(){
+    const v=num($('#v',el).value),m=num(man.value);
+    const rate=m>0?m:data&&data.rates[t.value]/data.rates[f.value];
+    store.set('fxf',f.value);store.set('fxt',t.value);
+    const out=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:x<1?6:2,minimumFractionDigits:2});
+    $('#o',el).textContent=rate&&isFinite(v)?`${out(v*rate)} ${t.value}`:'—';
+    $('#s',el).textContent=rate?`1 ${f.value} = ${fmt(rate,6)} ${t.value}${m>0?' (cotação manual)':''}`:'Sem cotação: conecte à internet e atualize, ou informe a cotação manual.';
+    $('#tb',el).innerHTML=data&&isFinite(v)?table(['Moeda',`Valor de ${fmt(v)} ${f.value}`],COMMON.filter(c=>data.rates[c]&&c!==f.value).map(c=>[`${c} · ${nm(c)}`,out(v*data.rates[c]/data.rates[f.value])])):'';
+  }
+  function status(msg){$('#st',el).textContent=msg??(data?`Cotações de ${data.date}, fonte ${data.src}. Ficam salvas para uso sem internet.`:'')}
+  async function get(url){const c=new AbortController(),id=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(id)}}
+  async function update(){
+    status('Buscando cotações…');
+    try{
+      let d;
+      try{const j=await get('https://open.er-api.com/v6/latest/USD');if(j.result!=='success')throw Error('falha');
+        d={rates:j.rates,date:new Date(j.time_last_update_unix*1000).toLocaleDateString('pt-BR'),src:'ExchangeRate-API'}}
+      catch(e){const j=await get('https://api.frankfurter.dev/v1/latest?base=USD');
+        d={rates:{USD:1,...j.rates},date:j.date.split('-').reverse().join('/'),src:'Frankfurter'}}
+      d.at=Date.now();data=d;store.set('fx',d);
+      if(!el.contains(f))return;
+      fill();calc();status();
+    }catch(e){status(data?`Sem conexão. Usando cotações salvas de ${data.date}.`:'Não foi possível buscar as cotações.')}
+  }
+  fill();el.oninput=calc;f.onchange=t.onchange=()=>{man.value='';calc()};
+  $('#sw',el).onclick=()=>{[f.value,t.value]=[t.value,f.value];man.value='';calc()};
+  $('#up',el).onclick=()=>{man.value='';update()};
+  calc();status();
+  if(!data||Date.now()-data.at>6*36e5)update();
+}];
+
+for(const[id,c]of Object.entries(UNITS))VIEWS[id]=[c.t,el=>{
+  const opts=Object.entries(c.u).map(([k,v])=>[k,v[0]]);
+  el.innerHTML=`<h2>${c.t}</h2><div class="row">${field('Valor','v','1')}${select('De','f',opts,c.d[0])}<button class="btn" id="sw" style="flex:0" aria-label="Inverter">⇄</button>${select('Para','t',opts,c.d[1])}</div>
+   <div class="out" id="o"></div><div class="sub" id="s"></div><h3>Em todas as unidades</h3><div id="tb"></div>${c.n?`<p class="note">${c.n}</p>`:''}`;
+  const f=$('#f',el),t=$('#t',el);
+  const calc=()=>{
+    const v=num($('#v',el).value);
+    $('#o',el).textContent=isFinite(v)?`${fmt(convert(id,v,f.value,t.value))} ${c.u[t.value][0]}`:'—';
+    const below=id==='temperatura'&&isFinite(v)&&convert(id,v,f.value,'K')<0;
+    $('#s',el).textContent=below?'Atenção: valor abaixo do zero absoluto.':isFinite(v)?`${fmt(v)} ${c.u[f.value][0]}`:'Digite um número.';
+    $('#tb',el).innerHTML=isFinite(v)?table(['Unidade','Valor'],opts.map(([k,n])=>[n,fmt(convert(id,v,f.value,k),10)])):'';
+  };
+  $('#sw',el).onclick=()=>{[f.value,t.value]=[t.value,f.value];calc()};
+  live(el,calc);
+}];
+
+VIEWS.financas=['Finanças',el=>{
+  el.innerHTML=`<h2>Finanças</h2><div class="row">${select('Cálculo','m',[['jc','Juros compostos (investimento)'],['js','Juros simples'],['emp','Empréstimo ou financiamento'],['tx','Equivalência de taxas']],'jc')}</div><div id="in"></div><div id="res"></div>`;
+  const m=$('#m',el),box=$('#in',el),res=$('#res',el);
+  const per=select('Taxa informada ao','per',[['m','mês'],['a','ano']],'m');
+  const forms={
+    jc:`<div class="row">${field('Valor inicial (R$)','p','1000')}${field('Aporte mensal (R$)','a','200')}</div><div class="row">${field('Taxa de juros (%)','i','0,8')}${per}${field('Prazo (meses)','n','24')}</div>`,
+    js:`<div class="row">${field('Capital (R$)','p','1000')}${field('Taxa de juros (%)','i','2')}${per}${field('Prazo (meses)','n','12')}</div>`,
+    emp:`<div class="row">${field('Valor financiado (R$)','p','50.000')}${field('Taxa de juros (%)','i','1,5')}${per}</div><div class="row">${field('Parcelas (meses)','n','48')}${select('Sistema','sys',[['price','Price (parcela fixa)'],['sac','SAC (amortização fixa)']],'price')}</div>`,
+    tx:`<div class="row">${field('Taxa (%)','i','1')}${per}</div>`};
+  function calc(){
+    const g=k=>{const x=$('#'+k,box);return x?num(x.value):0};
+    let i=g('i')/100;const annual=$('#per',box).value==='a',n=g('n'),p=g('p');
+    if(m.value==='tx'){
+      const mm=annual?Math.pow(1+i,1/12)-1:i;
+      res.innerHTML=isFinite(mm)?table(['Período','Taxa equivalente'],[['Ao dia (30 por mês)',1/30],['Ao mês',1],['Ao trimestre',3],['Ao semestre',6],['Ao ano',12]].map(([l,k])=>[l,fmt((Math.pow(1+mm,k)-1)*100,8)+' %'])):'<p class="err">Informe uma taxa válida.</p>';return}
+    const a=m.value==='jc'?g('a'):0;
+    if(![p,i,n,a].every(isFinite)||p<0||i<0||a<0||!Number.isInteger(n)||n<1||n>1200){res.innerHTML='<p class="err">Use valores positivos e um prazo inteiro de 1 a 1200 meses.</p>';return}
+    if(m.value==='js'){const im=annual?i/12:i,j=p*im*n;
+      res.innerHTML=`<div class="out">${money(p+j)}</div><div class="sub">Juros: ${money(j)}</div>`;return}
+    if(annual)i=Math.pow(1+i,1/12)-1;
+    if(m.value==='jc'){const r=compound(p,a,i,n);
+      res.innerHTML=`<div class="out">${money(r.bal)}</div><div class="sub">Investido: ${money(r.inv)} · Juros: ${money(r.bal-r.inv)}. Aportes no fim de cada mês, sem impostos.</div><h3>Mês a mês</h3>`+table(['Mês','Investido','Juros','Saldo'],r.rows.map(x=>[x[0],...x.slice(1).map(v=>money(v))]));return}
+    const sys=$('#sys',box).value,r=loan(p,i,n,sys);
+    res.innerHTML=`<div class="out">${sys==='price'?money(r.rows[0][1])+' por mês':money(r.rows[0][1])+' → '+money(r.rows[n-1][1])}</div><div class="sub">Total pago: ${money(r.total)} · Juros: ${money(r.total-p)}. Sem seguros, tarifas ou CET.</div><h3>Tabela de amortização</h3>`+table(['Mês','Parcela','Juros','Amortização','Saldo'],r.rows.map(x=>[x[0],...x.slice(1).map(v=>money(v))]));
+  }
+  const build=()=>{box.innerHTML=forms[m.value];calc()};
+  m.onchange=build;box.oninput=calc;box.onchange=calc;build();
+}];
+
+VIEWS.data=['Data',el=>{
+  const n=new Date(),today=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+  const date=(l,id,v)=>field(l,id,v,'type="date"');
+  el.innerHTML=`<h2>Data</h2><h3 style="margin-top:0">Intervalo entre duas datas</h3><div class="row">${date('Data inicial','a',today)}${date('Data final','b',today.slice(0,4)+'-12-31')}</div><div id="o1"></div>
+   <h3>Somar ou subtrair</h3><div class="row">${date('A partir de','c',today)}${select('Operação','op',[[1,'Somar'],[-1,'Subtrair']],1)}</div><div class="row">${field('Anos','y','0')}${field('Meses','mo','0')}${field('Dias','d','30')}</div><div id="o2"></div>`;
+  const s=(q,w)=>`${q} ${q===1?w[0]:w[1]}`;
+  const long=d=>d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  live(el,()=>{
+    const v=k=>$('#'+k,el).value;
+    if(v('a')&&v('b')){const r=dateDiff(pDate(v('a')),pDate(v('b')));
+      $('#o1',el).innerHTML=`<div class="out">${s(r.days,['dia','dias'])}</div><div class="sub">${s(r.y,['ano','anos'])}, ${s(r.m,['mês','meses'])} e ${s(r.d,['dia','dias'])} · ${s(Math.floor(r.days/7),['semana','semanas'])} e ${s(r.days%7,['dia','dias'])} · ${s(r.work,['dia útil','dias úteis'])} (segunda a sexta, sem descontar feriados)</div>`}
+    else $('#o1',el).textContent='Escolha as duas datas.';
+    const q=['y','mo','d'].map(k=>num(v(k)||'0'));
+    if(v('c')&&q.every(Number.isInteger)){const k=Number(v('op'));
+      const r=new Date(+addMonths(pDate(v('c')),k*(q[0]*12+q[1]))+k*q[2]*DAY);
+      $('#o2',el).innerHTML=isNaN(r)?'<p class="err">Intervalo grande demais.</p>':`<div class="out">${long(r)}</div>`}
+    else $('#o2',el).textContent='Use números inteiros.';
+  });
+}];
+
+VIEWS.desconto=['Desconto',el=>{
+  el.innerHTML=`<h2>Desconto</h2><div class="row">${field('Preço original (R$)','p','200')}${field('Desconto (%)','d','15')}${field('Desconto extra (%)','e','0')}</div><div id="o1"></div>
+   <h3>Descobrir o desconto aplicado</h3><div class="row">${field('Preço antes (R$)','a','200')}${field('Preço pago (R$)','b','150')}</div><div id="o2"></div>`;
+  live(el,()=>{
+    const v=k=>num($('#'+k,el).value||'0');
+    const[p,d,e,a,b]=['p','d','e','a','b'].map(v);
+    if([p,d,e].every(isFinite)&&p>=0&&d>=0&&d<=100&&e>=0&&e<=100){
+      const f=p*(1-d/100)*(1-e/100);
+      $('#o1',el).innerHTML=`<div class="out">${money(f)}</div><div class="sub">Você economiza ${money(p-f)}${p?` (${fmt((1-f/p)*100,6)} % no total)`:''}</div>`}
+    else $('#o1',el).innerHTML='<p class="err">Use um preço positivo e descontos de 0 a 100 %.</p>';
+    if(a>0&&b>=0){const x=(1-b/a)*100;
+      $('#o2',el).innerHTML=`<div class="out">${fmt(Math.abs(x),6)} % ${x<0?'de acréscimo':'de desconto'}</div><div class="sub">Diferença de ${money(Math.abs(a-b))}</div>`}
+    else $('#o2',el).textContent='Informe os dois preços.';
+  });
+}];
+
+VIEWS.bases=['Sistema numérico',el=>{
+  const B=[[2,'Binário'],[8,'Octal'],[10,'Decimal'],[16,'Hexadecimal']];
+  el.innerHTML=`<h2>Sistema numérico</h2>${B.map(([b,l])=>`<div class="row">${field(`${l} (base ${b})`,'b'+b,'','spellcheck="false"')}</div>`).join('')}
+   <div class="row">${field('Outra base (2 a 36)','cb','36')}${field('Valor nessa base','bx','','spellcheck="false"')}</div><div class="err" id="er" role="alert"></div><p class="note">Digite em qualquer campo. Aceita inteiros, inclusive negativos e muito grandes.</p>`;
+  let value=255n,source=null;
+  const custom=()=>{const c=num($('#cb',el).value);return Number.isInteger(c)&&c>=2&&c<=36?c:null};
+  function paint(){for(const[b]of B)if(source!=='b'+b)$('#b'+b,el).value=value.toString(b).toUpperCase();
+    if(source!=='bx')$('#bx',el).value=custom()?value.toString(custom()).toUpperCase():''}
+  el.oninput=e=>{
+    const id=e.target.id,er=$('#er',el);er.textContent='';
+    if(id==='cb'){source=null;if(!custom())er.textContent='A base deve ir de 2 a 36.';paint();return}
+    const base=id==='bx'?custom():Number(id.slice(1));
+    try{if(!base)throw Error('A base deve ir de 2 a 36.');value=parseBase(e.target.value,base);source=id;paint()}catch(x){er.textContent=x.message}
+  };
+  paint();
+}];
+
+VIEWS.imc=['IMC',el=>{
+  el.innerHTML=`<h2>Índice de massa corporal</h2><div class="row">${field('Peso (kg)','p','')}${field('Altura (m ou cm)','h','')}</div><div id="o"></div>
+   <h3>Faixas da OMS para adultos</h3>${table(['Classificação','IMC'],[['Abaixo do peso','menor que 18,5'],['Peso normal','18,5 a 24,9'],['Sobrepeso','25 a 29,9'],['Obesidade grau I','30 a 34,9'],['Obesidade grau II','35 a 39,9'],['Obesidade grau III','40 ou mais']])}
+   <p class="note">O IMC é uma triagem, não um diagnóstico. Não distingue músculo de gordura e não vale para crianças, adolescentes ou gestantes. Para avaliar sua saúde, procure um profissional.</p>`;
+  live(el,()=>{
+    const p=num($('#p',el).value);let h=num($('#h',el).value);if(h>3)h/=100;
+    const o=$('#o',el);
+    if(!(p>0&&p<700&&h>=.5&&h<=2.8)){o.innerHTML='<div class="sub">Informe peso e altura.</div>';return}
+    const i=p/(h*h),r=Math.round(i*10)/10;
+    const c=r<18.5?'Abaixo do peso':r<25?'Peso normal':r<30?'Sobrepeso':r<35?'Obesidade grau I':r<40?'Obesidade grau II':'Obesidade grau III';
+    o.innerHTML=`<div class="out">${r.toLocaleString('pt-BR',{minimumFractionDigits:1})} · ${c}</div><div class="sub">Faixa de peso normal para essa altura: ${fmt(18.5*h*h,3)} a ${fmt(24.9*h*h,3)} kg</div>`;
+  });
+}];
+
+VIEWS.cores=['Cores',el=>{
+  el.innerHTML=`<h2>Conversor de cores</h2><div class="preview" id="pv"></div>
+   <div class="row"><label style="flex:0 0 auto">Seletor<input type="color" id="pick"></label>${field('HEX','hex','','spellcheck="false"')}${field('RGB','rgb','','spellcheck="false"')}${field('HSL','hsl','','spellcheck="false"')}</div>
+   <div class="row"><button class="btn" data-c="hex">📋 Copiar HEX</button><button class="btn" data-c="rgb">📋 Copiar RGB</button><button class="btn" data-c="hsl">📋 Copiar HSL</button></div>
+   <div class="sub" id="msg" role="status"></div>
+   <h3>Paleta de tons</h3><div class="pal" id="tones"></div><h3>Combinações</h3><div class="pal" id="harm"></div><p class="note">Clique em uma amostra para copiar o HEX. Os números sobre a prévia são o contraste com o texto (4,5 ou mais é legível em tamanho normal).</p>`;
+  let rgb=hexToRgb(store.get('cor')||'#0B6E69')||[11,110,105];
+  const sw=(c,l)=>`<button class="sw" data-hex="${rgbToHex(c)}" style="background:${rgbToHex(c)};color:${inkOn(c)}"><span>${l}</span><span>${rgbToHex(c)}</span></button>`;
+  function paint(skip){
+    const hex=rgbToHex(rgb),hsl=rgbToHsl(rgb);
+    const vals={hex,rgb:`rgb(${rgb.join(', ')})`,hsl:`hsl(${Math.round(hsl[0])%360}, ${Math.round(hsl[1])}%, ${Math.round(hsl[2])}%)`};
+    for(const k in vals)if(k!==skip){$('#'+k,el).value=vals[k]}
+    if(skip!=='pick')$('#pick',el).value=hex.toLowerCase();
+    const pv=$('#pv',el);pv.style.background=hex;
+    pv.innerHTML=[['#FFFFFF',[255,255,255]],['#000000',[0,0,0]]].map(([c,a])=>`<span style="color:${c}">Aa ${contrast(rgb,a).toFixed(1).replace('.',',')}</span>`).join('');
+    $('#tones',el).innerHTML=[[50,96],[100,91],[200,82],[300,72],[400,62],[500,50],[600,42],[700,34],[800,26],[900,18],[950,10]].map(([n,l])=>sw(hslToRgb([hsl[0],hsl[1],l]),n)).join('');
+    $('#harm',el).innerHTML=[['Base',0],['Complementar',180],['Análoga',-30],['Análoga',30],['Tríade',120],['Tríade',240]].map(([n,d])=>sw(d?hslToRgb([hsl[0]+d,hsl[1],hsl[2]]):rgb,n)).join('');
+    store.set('cor',hex);
+  }
+  el.oninput=e=>{
+    const id=e.target.id,v=e.target.value;let c=null;
+    if(id==='hex'||id==='pick')c=hexToRgb(v);
+    else{
+      const n=(v.replace(/^\s*(rgb|hsl)a?/i,'').match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+      if(n.length===3){
+        if(id==='rgb'&&n.every(x=>x>=0&&x<=255))c=n.map(Math.round);
+        if(id==='hsl'&&n[1]>=0&&n[1]<=100&&n[2]>=0&&n[2]<=100)c=hslToRgb(n)}
+    }
+    $('#msg',el).textContent=c?'':'Valor incompleto ou inválido.';
+    if(c){rgb=c;paint(id)}
+  };
+  el.onclick=async e=>{
+    const b=e.target.closest('[data-hex],[data-c]');if(!b)return;
+    const t=b.dataset.hex||$('#'+b.dataset.c,el).value;
+    $('#msg',el).textContent=await copy(t)?`Copiado: ${t}`:`Não foi possível copiar: ${t}`;
+  };
+  paint();
+}];
+
+const GRUPOS=[['Medidas',['comprimento','massa','area','volume','velocidade','temperatura','tempo']],
+  ['Dinheiro',['moedas','financas','desconto']],
+  ['Tecnologia',['dados','bases','cores']],
+  ['Outros',['data','imc']]];
+const CONV=GRUPOS.flatMap(g=>g[1]);
+const ICONS={calc:'🧮',comprimento:'📏',massa:'⚖️',area:'🔲',volume:'🧪',velocidade:'🚀',temperatura:'🌡️',tempo:'⏱️',moedas:'💱',financas:'📈',desconto:'🏷️',dados:'💾',bases:'🔢',cores:'🎨',data:'📅',imc:'🩺'};
+const GICONS={Medidas:'📐',Dinheiro:'💰',Tecnologia:'💻',Outros:'📌'};
+const icon=e=>`<span class="ico" aria-hidden="true">${e}</span>`;
+const ORDER=['calc',...CONV];
+const tabs=$('#tabs'),box=$('#menubox'),btn=$('#menubtn'),menu=$('#menu');
+menu.innerHTML=GRUPOS.map(([g,l])=>`<div><h4>${icon(GICONS[g])}${g}</h4>${l.map(k=>`<button data-k="${k}">${icon(ICONS[k])}${VIEWS[k][0]}</button>`).join('')}</div>`).join('');
+let lastConv=CONV.includes(store.get('conv'))?store.get('conv'):CONV[0];
+function toggle(show){menu.hidden=!show;btn.setAttribute('aria-expanded',show)}
+function open(k){
+  if(k==='conversores')k=lastConv;
+  if(!ORDER.includes(k))k='calc';
+  const calc=k==='calc';
+  if(!calc){lastConv=k;store.set('conv',k);btn.innerHTML=`<span>${icon(ICONS[k])}${VIEWS[k][0]}</span><small>Trocar ▾</small>`}
+  box.hidden=calc;toggle(false);
+  for(const b of tabs.children)b.setAttribute('aria-selected',(b.dataset.t==='calc')===calc);
+  for(const b of menu.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.k===k);
+  const el=document.createElement('section');main.replaceChildren(el);VIEWS[k][1](el);
+  $('h2',el).insertAdjacentHTML('afterbegin',icon(ICONS[k]));
+  store.set('aba',k);
+}
+function go(k){open(k);try{history.replaceState(null,'','#'+k)}catch(x){}}
+btn.onclick=()=>toggle(menu.hidden);
+menu.onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.k);btn.focus({preventScroll:true})}};
+document.addEventListener('click',e=>{if(!box.contains(e.target))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);btn.focus()}});
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t==='calc'?'calc':lastConv)};
+addEventListener('hashchange',()=>open(location.hash.slice(1)));
+open(location.hash.slice(1)||store.get('aba'));
+</script>
+</body>
+</html>

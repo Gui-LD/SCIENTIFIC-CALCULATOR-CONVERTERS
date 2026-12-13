@@ -43,4 +43,3 @@ Organizados em quatro grupos no menu de conversores:
 
 * **Armazenamento local (`localStorage`):** guarda preferências como modo angular (`DEG`/`RAD`), `Ans`, memória, histórico da calculadora, última aba/conversor utilizado, última cor selecionada e as últimas cotações de moedas.
 * **Cotações de moedas:** consulta a `ExchangeRate-API` (`open.er-api.com`) com fallback para a `Frankfurter API` (`api.frankfurter.dev`). As cotações são de referência e não incluem impostos (como IOF), *spread* ou tarifas bancárias.
-```[cite: 1]
